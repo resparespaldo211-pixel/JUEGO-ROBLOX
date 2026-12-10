@@ -1,14 +1,11 @@
 --!nonstrict
 -- GruposConfig (ModuleScript) - ServerScriptService - lugar VESTÍBULO
--- AJUSTES del sistema de grupos policiales (Fase 3). Para cambiar algo, edita solo este archivo.
+-- AJUSTES del sistema de grupos policiales (VESTÍBULO).
+-- Todas las patrullas comparten estas reglas. Cada líder elige 1, 2, 3 o 4.
 
 return {
 	-- Máximo de integrantes por grupo, INCLUIDO el líder.
 	MAX_INTEGRANTES = 4,
-
-	-- Límite distinto para una patrulla concreta (opcional).
-	-- Ejemplo: MAX_POR_PATRULLA = { ["Patrulla_3_Grupo"] = 3 }
-	MAX_POR_PATRULLA = {},
 
 	-- Qué pasa cuando el LÍDER abandona el grupo (y quedan más integrantes):
 	--   true  = el liderazgo pasa al integrante que lleva más tiempo en el grupo.
