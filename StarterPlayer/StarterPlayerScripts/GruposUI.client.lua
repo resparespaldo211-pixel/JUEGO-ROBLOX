@@ -60,9 +60,46 @@ local titulo = etiqueta("Titulo", 1, Enum.Font.GothamBlack, 18, Color3.fromRGB(2
 local sub = etiqueta("Sub", 2, Enum.Font.GothamMedium, 13, Color3.fromRGB(190, 195, 210))
 local lista = etiqueta("Integrantes", 3, Enum.Font.GothamMedium, 15, Color3.new(1, 1, 1))
 
+local selector = Instance.new("Frame")
+selector.Name = "SelectorTamano"
+selector.LayoutOrder = 4
+selector.Size = UDim2.new(1, 0, 0, 66)
+selector.BackgroundTransparency = 1
+selector.Visible = false
+selector.Parent = panel
+
+local selectorTitulo = Instance.new("TextLabel")
+selectorTitulo.Size = UDim2.new(1, 0, 0, 22)
+selectorTitulo.BackgroundTransparency = 1
+selectorTitulo.Font = Enum.Font.GothamBold
+selectorTitulo.TextSize = 12
+selectorTitulo.TextColor3 = Color3.fromRGB(190, 195, 210)
+selectorTitulo.Text = "TAMAÑO DEL GRUPO"
+selectorTitulo.Parent = selector
+
+local botones = {}
+for n = 1, 4 do
+	local b = Instance.new("TextButton")
+	b.Name = "Jugadores" .. n
+	b.Size = UDim2.new(0.22, 0, 0, 34)
+	b.Position = UDim2.new((n - 1) * 0.26, 0, 0, 26)
+	b.BackgroundColor3 = Color3.fromRGB(45, 75, 120)
+	b.BorderSizePixel = 0
+	b.Font = Enum.Font.GothamBold
+	b.TextSize = 16
+	b.TextColor3 = Color3.new(1, 1, 1)
+	b.Text = tostring(n)
+	b.Parent = selector
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 7)
+	b.Activated:Connect(function()
+		AccionGrupo:FireServer("tamano", estado and estado.nombre, n)
+	end)
+	botones[n] = b
+end
+
 local salir = Instance.new("TextButton")
 salir.Name = "Salir"
-salir.LayoutOrder = 4
+salir.LayoutOrder = 5
 salir.Size = UDim2.new(1, 0, 0, 30)
 salir.BackgroundColor3 = Color3.fromRGB(120, 45, 45)
 salir.BorderSizePixel = 0
@@ -82,9 +119,14 @@ local function refrescar()
 		return
 	end
 	local soyLider = (estado.lider == jugador.UserId)
+	selector.Visible = soyLider
+	for n, b in botones do
+		b.BackgroundColor3 = (estado.max == n) and Color3.fromRGB(35, 125, 85) or Color3.fromRGB(45, 75, 120)
+	end
 	titulo.Text = soyLider and "ERES EL LÍDER" or "TU GRUPO"
 	titulo.TextColor3 = soyLider and Color3.fromRGB(255, 210, 90) or Color3.fromRGB(150, 200, 255)
 	sub.Text = ("%s · %d/%d"):format(estado.etiqueta, #estado.miembros, estado.max)
+	selectorTitulo.Text = soyLider and "ELIGE: 1, 2, 3 o 4 JUGADORES" or "TAMAÑO DEL GRUPO"
 	local lineas = {}
 	for _, m in estado.miembros do
 		local marca = m.lider and "★ " or "• "
