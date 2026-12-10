@@ -40,9 +40,7 @@ local OCULTAR_CIRCULOS = true      -- true = los discos de neón desaparecen
 local OCULTAR_CARTELES = true      -- true = se ocultan los carteles flotantes antiguos
 local TIEMPO_MAXIMO_ESPERA = 20    -- segundos máximos de espera a que carguen las cosas
 local DISTANCIA_AVISO = 12         -- studs desde el centro de la patrulla para ver el aviso
-local TEXTO_GRUPO = "CREAR GRUPO"
-local TEXTO_SOLO = "JUGAR EN SOLITARIO"
-local MENSAJE_SOLO = "La partida en solitario todavía no está disponible."
+local TEXTO_GRUPO = "CREAR PARTIDA"
 local DURACION_MENSAJE = 3         -- segundos que se ve el mensaje
 
 ----------------------------------------------------------------
@@ -146,8 +144,8 @@ local function escapar(t)
 	return (t:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
 end
 
--- Parte PÚBLICA (sobre la patrulla, sin recuadro): línea 1 = "n/max", línea 2 = líder.
--- Nunca muestra la lista de integrantes.
+-- Un único mensaje público e idéntico sobre cada carro.
+-- El estado y los integrantes del grupo se muestran únicamente en el panel privado.
 local function actualizarCartel(nombre)
 	local texto = carteles[nombre]
 	if not texto then return end
@@ -157,14 +155,10 @@ local function actualizarCartel(nombre)
 		patrulla:SetAttribute("GrupoMiembros", g and #g.miembros or 0)
 		patrulla:SetAttribute("GrupoMax", limiteDe(nombre))
 		local aviso = patrulla:FindFirstChild("AvisoPatrulla", true)
-		if aviso then aviso.ActionText = g and "UNIRSE AL GRUPO" or TEXTO_GRUPO end
+		if aviso then aviso.ActionText = TEXTO_GRUPO end
 	end
-	if not g then
-		texto.Parent.Enabled = false
-		return
-	end
-	texto.Text = ('<font size="42"><b>%d/%d</b></font>\n<font size="24">%s</font>'):format(#g.miembros, limiteDe(nombre), escapar(g.lider.DisplayName))
-	texto.Parent.Enabled = Config.MOSTRAR_CARTEL ~= false
+	texto.Text = TEXTO_GRUPO
+	texto.Parent.Enabled = true
 end
 
 local function enviarPrivado(j)
@@ -314,19 +308,20 @@ end
 local function crearCartel(patrulla, base)
 	local cartel = Instance.new("BillboardGui")
 	cartel.Name = "CartelGrupo"
-	cartel.Size = UDim2.fromOffset(260, 90)
+	cartel.Size = UDim2.fromOffset(260, 54)
 	cartel.StudsOffset = Vector3.new(0, 7, 0)
 	cartel.MaxDistance = Config.DISTANCIA_CARTEL or 80
 	cartel.Enabled = false
 	local texto = Instance.new("TextLabel")
 	texto.Size = UDim2.fromScale(1, 1)
 	texto.BackgroundTransparency = 1          -- sin recuadro
-	texto.RichText = true
+	texto.RichText = false
 	texto.TextColor3 = Color3.new(1, 1, 1)
 	texto.TextStrokeTransparency = 0
 	texto.TextStrokeColor3 = Color3.new(0, 0, 0)
 	texto.Font = Enum.Font.GothamBold
-	texto.TextSize = 24
+	texto.TextSize = 22
+	texto.Text = TEXTO_GRUPO
 	texto.Parent = cartel
 	cartel.Adornee = base
 	cartel.Parent = base
