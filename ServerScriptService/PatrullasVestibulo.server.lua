@@ -120,9 +120,10 @@ local grupoDe = {}          -- [Player] = nombrePatrulla  (un jugador -> un solo
 local ultimaAccion = {}     -- [Player] = os.clock()
 local carteles = {}         -- [nombrePatrulla] = TextLabel
 
+-- Todas las patrullas usan el mismo límite global. El líder elige 1, 2, 3 o 4.
 local function limiteDe(nombre)
-	local porPatrulla = Config.MAX_POR_PATRULLA or {}
-	return math.max(1, tonumber(porPatrulla[nombre]) or Config.MAX_INTEGRANTES or 4)
+	local g = grupos[nombre]
+	return math.clamp(tonumber(g and g.max) or 1, 1, Config.MAX_INTEGRANTES or 4)
 end
 
 local function etiquetaPatrulla(nombre)
@@ -205,7 +206,7 @@ local function crearGrupo(jugador, nombre)
 	if grupoDe[jugador] then return false, "Ya perteneces a un grupo. Abandónalo primero." end
 	if grupos[nombre] then return false, "Esta patrulla ya tiene un grupo." end
 	if not estaCerca(jugador, nombre) then return false, "Acércate a la patrulla." end
-	grupos[nombre] = { lider = jugador, miembros = { jugador } }
+	grupos[nombre] = { lider = jugador, miembros = { jugador }, max = 1 }
 	grupoDe[jugador] = nombre
 	return true, "Grupo creado. Eres el líder de " .. etiquetaPatrulla(nombre) .. "."
 end
@@ -245,6 +246,18 @@ local function abandonarGrupo(jugador, silencioso)
 	return true, "Has abandonado el grupo."
 end
 
+local function establecerTamano(jugador, nombre, tamano)
+	local g = grupos[nombre]
+	if not g then return false, "Ese grupo ya no existe." end
+	if g.lider ~= jugador then return false, "Solo el líder puede elegir el tamaño." end
+	if typeof(tamano) ~= "number" or tamano % 1 ~= 0 or tamano < 1 or tamano > (Config.MAX_INTEGRANTES or 4) then
+		return false, "Elige un tamaño entre 1 y 4 jugadores."
+	end
+	if tamano < #g.miembros then return false, "Ya hay más integrantes que el tamaño elegido." end
+	g.max = tamano
+	return true, ("Grupo configurado para %d jugador(es)."):format(tamano)
+end
+
 local function cerrarGrupo(jugador, nombre)
 	local g = grupos[nombre]
 	if not g then return false, "Ese grupo ya no existe." end
@@ -258,9 +271,10 @@ local ACCIONES = {
 	unirse = unirseGrupo,
 	abandonar = function(j) return abandonarGrupo(j) end,
 	cerrar = function(j, nombre) return cerrarGrupo(j, grupoDe[j] or nombre) end,
+	tamano = function(j, nombre, tamano) return establecerTamano(j, nombre, tamano) end,
 }
 
-local function ejecutar(jugador, accion, nombre)
+local function ejecutar(jugador, accion, nombre, extra)
 	-- Validación de lo que llega del cliente
 	if typeof(accion) ~= "string" or not ACCIONES[accion] then return end
 	if accion == "crear" or accion == "unirse" then
@@ -270,26 +284,17 @@ local function ejecutar(jugador, accion, nombre)
 	if ultimaAccion[jugador] and ahora - ultimaAccion[jugador] < (Config.ESPERA_ENTRE_ACCIONES or 0.4) then return end
 	ultimaAccion[jugador] = ahora
 
-	local ok, texto = ACCIONES[accion](jugador, nombre)
+	local ok, texto
+	if accion == "tamano" then
+		ok, texto = ACCIONES[accion](jugador, grupoDe[jugador], extra)
+	else
+		ok, texto = ACCIONES[accion](jugador, nombre)
+	end
 	if texto then mostrarMensaje(jugador, texto) end
 	if ok then publicar() end
 end
 
 AccionGrupo.OnServerEvent:Connect(ejecutar)
--- PRUEBA_TEMPORAL_INICIO
-local _bf = Instance.new("BindableFunction"); _bf.Name = "_PruebaGrupos"; _bf.Parent = game:GetService("ServerStorage")
-local _f = {}
-local function _fake(id, nombre, x)
-	if not _f[id] then
-		local hrp = { Position = Vector3.new(x, 3, 45) }
-		_f[id] = { UserId = id, DisplayName = nombre, Parent = true,
-			Character = { FindFirstChild = function(_, k) return k == "HumanoidRootPart" and hrp or nil end },
-			FindFirstChildOfClass = function() return nil end }
-	end
-	return _f[id]
-end
-_bf.OnInvoke = function(id, nombre, x, a, n) local j = _fake(id, nombre, x); ultimaAccion[j] = nil; local ok, t = ACCIONES[a](j, n); if ok then publicar() end; local res = {}; for _, n in ordenPatrullas do local g = grupos[n]; res[#res+1] = n .. "=" .. (g and (#g.miembros .. "/" .. limiteDe(n) .. " lider=" .. g.lider.DisplayName) or "libre") end; return ok, t, table.concat(res, " | ") end
--- PRUEBA_TEMPORAL_FIN
 PedirEstado.OnServerInvoke = function(j)
 	local n = grupoDe[j]
 	return (n and construirEstadoPrivado(n)) or false
@@ -351,6 +356,8 @@ end)
 local function ponerAviso(patrulla)
 	local tipo = patrulla:GetAttribute("TipoCirculo")
 	if tipo ~= "grupo" and tipo ~= "solo" then return end
+	-- Las patrullas antiguamente marcadas como "solo" ahora ofrecen exactamente
+	-- las mismas opciones de grupo que todas las demás.
 
 	local base = patrulla.PrimaryPart or patrulla:WaitForChild("Colision", TIEMPO_MAXIMO_ESPERA)
 	if not base then
@@ -367,23 +374,19 @@ local function ponerAviso(patrulla)
 
 	local aviso = Instance.new("ProximityPrompt")
 	aviso.Name = "AvisoPatrulla"
-	aviso.ActionText = (tipo == "solo") and TEXTO_SOLO or TEXTO_GRUPO
+	aviso.ActionText = TEXTO_GRUPO
 	aviso.ObjectText = matricula and ("Patrulla PN-000" .. matricula) or "Patrulla"
 	aviso.MaxActivationDistance = DISTANCIA_AVISO
 	aviso.RequiresLineOfSight = false   -- la carrocería no debe tapar el aviso
 	aviso.HoldDuration = 0
 	aviso.Parent = punto
 
-	if tipo == "grupo" then
-		registrarPatrullaGrupo(patrulla, base)
-	end
+	-- Registrar TODAS las patrullas, incluidas las que antes eran "solo".
+	registrarPatrullaGrupo(patrulla, base)
+	patrulla:SetAttribute("TipoCirculo", "grupo")
 
 	aviso.Triggered:Connect(function(jugador)
-		if tipo == "solo" then
-			mostrarMensaje(jugador, MENSAJE_SOLO)
-		else
-			avisoGrupo(jugador, patrulla.Name)
-		end
+		avisoGrupo(jugador, patrulla.Name)
 	end)
 end
 
