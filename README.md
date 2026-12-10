@@ -22,3 +22,10 @@ la fuente de verdad sigue siendo el juego en Roblox Studio.
 - GruposUI usa ReplicatedStorage.GruposRemotes (lo crea PatrullasVestibulo).
 
 No incluye claves, tokens ni datos privados. No incluye CIUDAD ni las carpetas Respaldo_* de ServerStorage.
+
+
+## Regla unificada de patrullas
+- Todas las patrullas admitidas por `PatrullasVestibulo`, incluidas las que antes tenían `TipoCirculo = "solo"`, se registran como patrullas de grupo idénticas.
+- Desde cualquiera se puede crear un grupo y el líder puede elegir capacidad de 1, 2, 3 o 4 jugadores.
+- La capacidad se valida en el servidor; el límite máximo global es 4.
+- Esta actualización modifica la exportación de scripts del repositorio. La fuente de verdad sigue siendo Roblox Studio: los cambios deben copiarse allí y probarse en una sesión publicada/multijugador.
