@@ -169,6 +169,71 @@ local Profiles = {
 		palette = { body = rgb(184, 28, 38), secondary = rgb(30, 31, 36), glass = rgb(24, 34, 47), rubber = rgb(21, 22, 25), metal = rgb(126, 128, 133) },
 		livery = "Pintura brillante roja, amarilla, verde lima, blanca o negra, con acentos oscuros; sin emblemas de marca.",
 	},
+
+	FrenchCompactHatch = {
+		displayName = "Compacto urbano de cinco puertas",
+		inspiration = "Hatchback europeo compacto inspirado generica y visualmente en Renault Clio; no copiar emblemas.",
+		category = "Civilian",
+		silhouette = { lengthToWidth = 2.18, heightToLength = 0.285, hoodStart = 0.05, hoodEnd = 0.34, windshieldBase = 0.34, windshieldTop = 0.49, roofStart = 0.47, roofEnd = 0.78, rearSlopeEnd = 0.93, frontOverhang = 0.09, rearOverhang = 0.08, wheelbase = 0.65, wheelRadiusToLength = 0.095 },
+		form = {
+			body = "Hatchback compacto de cinco puertas, capot corto esculpido, parabrisas inclinado, techo arqueado y cola corta.",
+			fenders = "Guardabarros suaves, integrados y ligeramente marcados.",
+			glass = "Parabrisas amplio, ventanas laterales compactas y luneta trasera inclinada.",
+			bumpers = "Parachoques redondeados y del color de la carroceria con zona inferior oscura discreta.",
+			lights = "Faros finos con firma vertical abstracta y pilotos traseros angulosos.",
+			wheels = "Llantas compactas multirradio y neumaticos urbanos.",
+		},
+		palette = { body = rgb(40, 82, 135), secondary = rgb(31, 37, 46), glass = rgb(27, 39, 51), rubber = rgb(24, 25, 28), metal = rgb(139, 148, 157) },
+		livery = "Acabado civil brillante; variar entre azul, rojo, blanco, plata y negro.",
+	},
+	RetroElectricHatch = {
+		displayName = "Compacto electrico retrofuturista",
+		inspiration = "Renault 5 E-Tech: reinterpretacion moderna de un hatchback urbano compacto, con faros geometricos y techo contrastante; sin logos.",
+		category = "Civilian",
+		silhouette = { lengthToWidth = 2.05, heightToLength = 0.30, hoodStart = 0.05, hoodEnd = 0.33, windshieldBase = 0.33, windshieldTop = 0.48, roofStart = 0.46, roofEnd = 0.77, rearSlopeEnd = 0.91, frontOverhang = 0.09, rearOverhang = 0.08, wheelbase = 0.63, wheelRadiusToLength = 0.10 },
+		form = {
+			body = "Hatchback electrico corto y ancho, con esquinas suaves, hombros visibles y silueta compacta de dos volumenes.",
+			fenders = "Pasos de rueda anchos con moldura oscura, siguiendo la forma redondeada del arco.",
+			glass = "Parabrisas amplio, techo negro contrastante y luneta trasera inclinada.",
+			bumpers = "Morro corto limpio con panel frontal simple y parachoques redondeados.",
+			lights = "Faros delanteros geometricos casi rectangulares con esquinas redondeadas; pilotos traseros verticales.",
+			wheels = "Llantas compactas geometricas de varios radios.",
+		},
+		palette = { body = rgb(238, 190, 41), secondary = rgb(31, 35, 42), glass = rgb(28, 39, 51), rubber = rgb(24, 25, 28), metal = rgb(152, 158, 163) },
+		livery = "Color vivo con techo negro y una linea de acento fina; permitir variaciones amarillo, rojo, azul y blanco.",
+	},
+	CityUtilityVan = {
+		displayName = "Furgoneta urbana utilitaria",
+		inspiration = "Furgoneta compacta Renault Kangoo: cabina practica, techo alto, gran volumen util y puertas laterales corredizas; sin logos.",
+		category = "Civilian",
+		silhouette = { lengthToWidth = 2.05, heightToLength = 0.36, hoodStart = 0.04, hoodEnd = 0.25, windshieldBase = 0.25, windshieldTop = 0.40, roofStart = 0.39, roofEnd = 0.86, rearSlopeEnd = 0.95, frontOverhang = 0.08, rearOverhang = 0.08, wheelbase = 0.66, wheelRadiusToLength = 0.10 },
+		form = {
+			body = "Furgoneta compacta de dos volumenes, morro corto, cabina alta, techo elevado casi plano y parte trasera vertical.",
+			fenders = "Arcos de rueda redondeados con molduras protectoras discretas.",
+			glass = "Parabrisas grande y alto; ventanas delanteras amplias y zona de carga con panel lateral o ventanillas pequenas.",
+			bumpers = "Parachoques funcionales, redondeados y con proteccion inferior oscura.",
+			lights = "Faros verticales compactos y pilotos traseros altos en los bordes del porton.",
+			wheels = "Ruedas de perfil utilitario, proporcionadas al cuerpo alto.",
+		},
+		palette = { body = rgb(226, 228, 224), secondary = rgb(62, 70, 76), glass = rgb(32, 43, 53), rubber = rgb(24, 25, 28), metal = rgb(137, 145, 149) },
+		livery = "Vehiculo civil de trabajo; variar entre blanco, plata, azul claro y verde.",
+	},
+	ClassicSportsCoupe = {
+		displayName = "Coupe deportivo clasico moderno",
+		inspiration = "Proporciones reconocibles de Porsche 911: capot largo y bajo, faros redondos, cabina arqueada y cola fastback ancha; reinterpretacion sin insignias.",
+		category = "Civilian",
+		silhouette = { lengthToWidth = 2.22, heightToLength = 0.235, hoodStart = 0.03, hoodEnd = 0.36, windshieldBase = 0.36, windshieldTop = 0.49, roofStart = 0.47, roofEnd = 0.69, rearSlopeEnd = 0.91, frontOverhang = 0.08, rearOverhang = 0.11, wheelbase = 0.61, wheelRadiusToLength = 0.10 },
+		form = {
+			body = "Coupe de dos puertas, capot largo y muy bajo, cabina compacta en arco continuo y techo fastback que cae hacia una parte trasera ancha.",
+			fenders = "Aletas curvas prominentes, especialmente sobre las ruedas traseras.",
+			glass = "Parabrisas inclinado, ventanas laterales sin marco grueso y luneta trasera curvada.",
+			bumpers = "Parachoques integrados y suaves; zona trasera ancha con difusor discreto.",
+			lights = "Faros delanteros circulares o ovalados elevados sobre el capot; barra trasera horizontal fina.",
+			wheels = "Llantas deportivas multirradio; ruedas traseras ligeramente mas anchas.",
+		},
+		palette = { body = rgb(205, 45, 50), secondary = rgb(35, 37, 42), glass = rgb(25, 36, 48), rubber = rgb(21, 22, 25), metal = rgb(149, 151, 156) },
+		livery = "Pintura deportiva brillante; variar entre rojo, azul oscuro, plata, amarillo y blanco.",
+	},
 }
 
 local VehicleProfiles = {}
@@ -179,6 +244,34 @@ end
 
 function VehicleProfiles.GetAll()
 	return Profiles
+end
+
+local NpcProfileNames = {
+	" CivilElectricSedan",
+	"CyberPickup",
+	"Civil4x4",
+	"ExoticSupercar",
+	"FrenchCompactHatch",
+	"RetroElectricHatch",
+	"CityUtilityVan",
+	"ClassicSportsCoupe",
+}
+
+function VehicleProfiles.SelectNpcProfile(randomGenerator)
+	local rng = randomGenerator or Random.new()
+	local roll = rng:NextNumber()
+	if roll < 0.05 then
+		return "LegacyCurrent"
+	end
+
+	local normalizedRoll = (roll - 0.05) / 0.95
+	local index = math.floor(normalizedRoll * #NpcProfileNames) + 1
+	index = math.clamp(index, 1, #NpcProfileNames)
+	return NpcProfileNames[index]
+end
+
+function VehicleProfiles.GetNpcProfileNames()
+	return NpcProfileNames
 end
 
 function VehicleProfiles.GetScaledDimensions(name, lengthStuds)
