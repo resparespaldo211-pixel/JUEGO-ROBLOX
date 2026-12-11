@@ -20,8 +20,10 @@ local activeTool: Tool? = nil
 local connections = {}
 local boundTools = setmetatable({}, { __mode = "k" })
 local lastLocalShot = 0
+local isFiring = false
 
 local function disconnectTool()
+	isFiring = false
 	for _, connection in connections do connection:Disconnect() end
 	table.clear(connections)
 	activeTool = nil
@@ -135,17 +137,32 @@ local function bindTool(tool: Instance)
 		makeInterface()
 		if screen then screen.Enabled = true end
 		updateAmmo()
-		table.insert(connections, tool.Activated:Connect(function()
+		local function fireOnce()
 			local now = os.clock()
 			local weaponId = tool:GetAttribute("WeaponId")
 			local weapon = typeof(weaponId) == "string" and Config.Weapons[weaponId] or nil
-			if not weapon or now - lastLocalShot < weapon.cooldown then return end
+			if not weapon or now - lastLocalShot < weapon.cooldown then return weapon end
 			local target = aimPoint(weapon.range)
 			if target then
 				lastLocalShot = now
 				request:FireServer("Fire", target)
 			end
+			return weapon
+		end
+		table.insert(connections, tool.Activated:Connect(function()
+			local weapon = fireOnce()
+			if not (weapon and weapon.automatic) or isFiring then return end
+			isFiring = true
+			task.spawn(function()
+				while isFiring and activeTool == tool do
+					local currentWeapon = fireOnce()
+					if not currentWeapon then break end
+					task.wait(currentWeapon.cooldown)
+				end
+				isFiring = false
+			end)
 		end))
+		table.insert(connections, tool.Deactivated:Connect(function() isFiring = false end))
 		for _, attribute in { "AmmoInMagazine", "AmmoReserve", "Reloading" } do
 			table.insert(connections, tool:GetAttributeChangedSignal(attribute):Connect(updateAmmo))
 		end

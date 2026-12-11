@@ -122,6 +122,25 @@ local function makeTool(weapon)
 	if weapon.mode == "Taser" then
 		addPart(tool, handle, "TaserBody", Vector3.new(0.65, 0.5, 0.8), CFrame.new(0, 0.12, -0.05), weapon.color, Enum.Material.SmoothPlastic)
 		addPart(tool, handle, "TaserProngs", Vector3.new(0.18, 0.2, 0.35), CFrame.new(0, 0.2, -0.55), Color3.fromRGB(40, 40, 40), Enum.Material.Metal)
+	elseif weapon.id == "Shotgun" then
+		addPart(tool, handle, "ShotgunReceiver", Vector3.new(0.32, 0.42, 0.8), CFrame.new(0, 0.18, -0.35), Color3.fromRGB(45, 47, 50), Enum.Material.Metal)
+		addPart(tool, handle, "ShotgunBarrel", Vector3.new(0.16, 0.16, 1.65), CFrame.new(0, 0.3, -1.35), Color3.fromRGB(25, 27, 30), Enum.Material.Metal)
+		addPart(tool, handle, "ShotgunPump", Vector3.new(0.28, 0.22, 0.55), CFrame.new(0, 0.1, -0.95), Color3.fromRGB(90, 60, 38), Enum.Material.Wood)
+		addPart(tool, handle, "ShotgunStock", Vector3.new(0.3, 0.38, 0.9), CFrame.new(0, -0.08, 0.75), Color3.fromRGB(90, 60, 38), Enum.Material.Wood)
+	elseif weapon.id == "SMG" then
+		addPart(tool, handle, "SMGReceiver", Vector3.new(0.34, 0.4, 0.85), CFrame.new(0, 0.17, -0.3), Color3.fromRGB(45, 47, 50), Enum.Material.Metal)
+		addPart(tool, handle, "SMGBarrel", Vector3.new(0.14, 0.14, 0.65), CFrame.new(0, 0.22, -1), Color3.fromRGB(25, 27, 30), Enum.Material.Metal)
+		addPart(tool, handle, "SMGMagazine", Vector3.new(0.22, 0.45, 0.28), CFrame.new(0, -0.3, -0.15), Color3.fromRGB(30, 32, 35), Enum.Material.Metal)
+		addPart(tool, handle, "SMGStock", Vector3.new(0.25, 0.3, 0.65), CFrame.new(0, 0.12, 0.65), Color3.fromRGB(35, 38, 42), Enum.Material.Metal)
+	elseif weapon.id == "Rifle" or weapon.id == "Sniper" then
+		local sniper = weapon.id == "Sniper"
+		addPart(tool, handle, "RifleReceiver", Vector3.new(0.38, 0.42, 0.8), CFrame.new(0, 0.16, -0.25), Color3.fromRGB(45, 47, 50), Enum.Material.Metal)
+		addPart(tool, handle, "RifleBarrel", Vector3.new(0.14, 0.14, sniper and 2.3 or 1.5), CFrame.new(0, 0.24, sniper and -1.55 or -1.15), Color3.fromRGB(25, 27, 30), Enum.Material.Metal)
+		addPart(tool, handle, "RifleMagazine", Vector3.new(0.24, 0.5, 0.32), CFrame.new(0, -0.3, -0.05), Color3.fromRGB(30, 32, 35), Enum.Material.Metal)
+		addPart(tool, handle, "RifleStock", Vector3.new(0.28, 0.32, 0.85), CFrame.new(0, 0.05, 0.72), Color3.fromRGB(35, 38, 42), Enum.Material.Metal)
+		if sniper then
+			addPart(tool, handle, "Scope", Vector3.new(0.2, 0.22, 0.8), CFrame.new(0, 0.48, -0.35), Color3.fromRGB(20, 22, 25), Enum.Material.Metal)
+		end
 	else
 		addPart(tool, handle, "PistolSlide", Vector3.new(0.28, 0.25, 0.8), CFrame.new(0, 0.28, -0.45), Color3.fromRGB(80, 83, 90), Enum.Material.Metal)
 		addPart(tool, handle, "PistolGrip", Vector3.new(0.3, 0.55, 0.38), CFrame.new(0, -0.35, 0.22), Color3.fromRGB(25, 26, 29), Enum.Material.SmoothPlastic)
@@ -219,6 +238,23 @@ local function reload(player: Player, tool: Tool, weapon)
 	local reserve = tonumber(tool:GetAttribute("AmmoReserve")) or 0
 	if magazine >= weapon.magazineSize or reserve <= 0 then return end
 	tool:SetAttribute("Reloading", true)
+	if weapon.reloadStyle == "Shell" then
+		task.spawn(function()
+			while tool.Parent and player.Parent and tool:GetAttribute("AmmoInMagazine") < weapon.magazineSize and tool:GetAttribute("AmmoReserve") > 0 do
+				task.wait(weapon.reloadTime)
+				local current = equippedWeapon(player)
+				if current ~= tool then break end
+				local currentMagazine = tonumber(tool:GetAttribute("AmmoInMagazine")) or 0
+				local currentReserve = tonumber(tool:GetAttribute("AmmoReserve")) or 0
+				if currentMagazine >= weapon.magazineSize or currentReserve <= 0 then break end
+				tool:SetAttribute("AmmoInMagazine", currentMagazine + 1)
+				tool:SetAttribute("AmmoReserve", currentReserve - 1)
+			end
+			if tool.Parent then tool:SetAttribute("Reloading", false) end
+			if player.Parent then feedback:FireClient(player, "Reloaded") end
+		end)
+		return
+	end
 	task.delay(weapon.reloadTime, function()
 		if not tool.Parent or not player.Parent then return end
 		local current = equippedWeapon(player)
@@ -235,6 +271,32 @@ local function reload(player: Player, tool: Tool, weapon)
 		tool:SetAttribute("Reloading", false)
 		feedback:FireClient(player, "Reloaded")
 	end)
+end
+
+local function hitTarget(player: Player, weapon, hitResult: RaycastResult): boolean
+	local target = hitResult.Instance:FindFirstAncestorOfClass("Model")
+	local humanoid = target and target:FindFirstChildOfClass("Humanoid")
+	local ancestor = hitResult.Instance.Parent
+	while not humanoid and ancestor and ancestor ~= Workspace do
+		if ancestor:IsA("Model") then
+			local candidate = ancestor:FindFirstChildOfClass("Humanoid")
+			if candidate then target, humanoid = ancestor, candidate break end
+		end
+		ancestor = ancestor.Parent
+	end
+	if not (target and humanoid and humanoid.Health > 0) or protectedTarget(target) then return false end
+	local targetPlayer = Players:GetPlayerFromCharacter(target)
+	if targetPlayer == player then return false end
+	if not Config.FRIENDLY_FIRE and targetPlayer and player.Team ~= nil and targetPlayer.Team == player.Team then return false end
+	if isNoWeaponZone(target, target:GetPivot().Position) then return false end
+	if weapon.mode == "Taser" then
+		applyTase(humanoid, weapon.stunDuration)
+	else
+		local amount = weapon.damage
+		if hitResult.Instance.Name == "Head" then amount = weapon.headDamage end
+		humanoid:TakeDamage(amount)
+	end
+	return true
 end
 
 local function fire(player: Player, aimPosition: Vector3)
@@ -269,36 +331,26 @@ local function fire(player: Player, aimPosition: Vector3)
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { character }
 	params.IgnoreWater = true
-	local result = Workspace:Raycast(origin, direction * weapon.range, params)
-	local endpoint = result and result.Position or (origin + direction * weapon.range)
-	feedback:FireAllClients("Shot", player.UserId, origin, endpoint)
-	if not result then return end
-
-	local target = result.Instance:FindFirstAncestorOfClass("Model")
-	local humanoid = target and target:FindFirstChildOfClass("Humanoid")
-	local ancestor = result.Instance.Parent
-	while not humanoid and ancestor and ancestor ~= Workspace do
-		if ancestor:IsA("Model") then
-			local candidate = ancestor:FindFirstChildOfClass("Humanoid")
-			if candidate then target, humanoid = ancestor, candidate break end
+	local pelletCount = weapon.pellets or 1
+	local spread = math.rad(weapon.spreadDegrees or 0)
+	local anyHit = false
+	for _ = 1, pelletCount do
+		local shotDirection = direction
+		if spread > 0 then
+			local right = direction:Cross(Vector3.yAxis)
+			if right.Magnitude < 0.001 then right = direction:Cross(Vector3.xAxis) end
+			right = right.Unit
+			local up = right:Cross(direction).Unit
+			local jitterX = (math.random() * 2 - 1) * math.tan(spread)
+			local jitterY = (math.random() * 2 - 1) * math.tan(spread)
+			shotDirection = (direction + right * jitterX + up * jitterY).Unit
 		end
-		ancestor = ancestor.Parent
+		local result = Workspace:Raycast(origin, shotDirection * weapon.range, params)
+		local endpoint = result and result.Position or (origin + shotDirection * weapon.range)
+		feedback:FireAllClients("Shot", player.UserId, origin, endpoint)
+		if result and hitTarget(player, weapon, result) then anyHit = true end
 	end
-	if not (target and humanoid and humanoid.Health > 0) or protectedTarget(target) then return end
-	local targetPlayer = Players:GetPlayerFromCharacter(target)
-	if targetPlayer == player then return end
-	if not Config.FRIENDLY_FIRE and targetPlayer and player.Team ~= nil and targetPlayer.Team == player.Team then return end
-	if isNoWeaponZone(target, target:GetPivot().Position) then return end
-
-	if weapon.mode == "Taser" then
-		applyTase(humanoid, weapon.stunDuration)
-		feedback:FireClient(player, "Hit", "Taser")
-	else
-		local amount = weapon.damage
-		if result.Instance.Name == "Head" then amount = weapon.headDamage end
-		humanoid:TakeDamage(amount)
-		feedback:FireClient(player, "Hit", "Firearm")
-	end
+	if anyHit then feedback:FireClient(player, "Hit", weapon.mode) end
 end
 
 request.OnServerEvent:Connect(function(player: Player, action: unknown, aimPosition: unknown)

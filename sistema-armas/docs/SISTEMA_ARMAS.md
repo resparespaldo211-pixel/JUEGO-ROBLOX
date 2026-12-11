@@ -1,6 +1,6 @@
 # Sistema de armas para CIUDAD
 
-Implementación inicial y autocontenida para la exportación parcial del juego. Solo contempla las dos armas que ya aparecen como desbloqueos de rango: táser (Policía) y pistola reglamentaria (Oficial). Las herramientas se construyen con piezas básicas al entrar; no dependen de modelos, sonidos ni paquetes externos.
+Implementación autocontenida para la exportación parcial del juego. Incluye táser, pistola reglamentaria, escopeta, subfusil, rifle de patrulla y rifle de precisión. Las herramientas se construyen con piezas básicas al entrar; no dependen de modelos, sonidos ni paquetes externos.
 
 ## Instalación en Roblox Studio
 
@@ -18,8 +18,12 @@ Implementación inicial y autocontenida para la exportación parcial del juego. 
 |---|---:|---:|---:|---:|---:|---:|
 | Táser | Policía (2) | 70 studs | Inmoviliza 3 s | 1 | 8 | 1,25 s |
 | Pistola reglamentaria | Oficial (3) | 250 studs | 25 torso / 40 cabeza | 12 | 48 | 1,8 s |
+| Escopeta reglamentaria | Primer Oficial (4) | 85 studs | 7 perdigones de 9 torso / 12 cabeza | 6 cartuchos | 30 | 0,65 s por cartucho |
+| Subfusil | Cabo (6) | 160 studs | 10 torso / 13 cabeza | 24 | 96 | 2 s |
+| Rifle de patrulla | Teniente (8) | 300 studs | 21 torso / 28 cabeza | 30 | 120 | 2,2 s |
+| Rifle de precisión | Capitán (9) | 500 studs | 65 torso / 95 cabeza | 5 | 25 | 2,5 s |
 
-La pistola dispara un proyectil instantáneo con raycast validado en el servidor. El táser no quita vida. Las herramientas se conceden automáticamente por rango y se eliminan si el rango baja. La munición vuelve a sus valores iniciales al reaparecer.
+Los disparos usan raycasts validados por el servidor. La escopeta genera siete rayos con dispersión aleatoria de servidor; el subfusil y el rifle de patrulla disparan en automático mientras se mantiene pulsado. El rifle de precisión es semiautomático. El táser no quita vida. Las herramientas se conceden automáticamente por rango y se eliminan si el rango baja. La munición vuelve a sus valores iniciales al reaparecer.
 
 ## Controles
 
