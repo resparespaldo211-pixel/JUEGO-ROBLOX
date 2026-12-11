@@ -247,7 +247,7 @@ function VehicleProfiles.GetAll()
 end
 
 local NpcProfileNames = {
-	" CivilElectricSedan",
+	"CivilElectricSedan",
 	"CyberPickup",
 	"Civil4x4",
 	"ExoticSupercar",
