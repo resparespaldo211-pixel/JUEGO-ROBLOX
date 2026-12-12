@@ -130,7 +130,6 @@ function Builder.BuildDisplayModel(weapon, parent, displayCFrame)
 	local model = Instance.new("Model")
 	model.Name = weapon.id .. "PremiumDisplay"
 	model:SetAttribute("PremiumShowcaseWeaponId", weapon.id)
-	model.Parent = parent
 
 	local handle = addPart(model, nil, displayCFrame, "Handle", Vector3.new(0.40, 0.46, 1.25), CFrame.identity, Color3.fromRGB(22, 24, 34), Enum.Material.Metal, true)
 	buildGeometry(model, handle, weapon, displayCFrame, true)
@@ -138,6 +137,7 @@ function Builder.BuildDisplayModel(weapon, parent, displayCFrame)
 	if weapon.displayScale and weapon.displayScale ~= 1 then
 		model:ScaleTo(weapon.displayScale)
 	end
+	model.Parent = parent
 	return model
 end
 
