@@ -29,6 +29,12 @@ end
 local requestPurchase = getRemote("RequestPurchase")
 local promptClient = getRemote("PromptClient")
 local noticeClient = getRemote("NoticeClient")
+local serverPromptRequest = remoteFolder:FindFirstChild("ServerRequestPrompt")
+if not serverPromptRequest then
+	serverPromptRequest = Instance.new("BindableEvent")
+	serverPromptRequest.Name = "ServerRequestPrompt"
+	serverPromptRequest.Parent = remoteFolder
+end
 
 local ownedByPlayer = {}
 local lastRequestAt = {}
@@ -67,8 +73,8 @@ local function findWeaponByPass(passId)
 	return nil, nil
 end
 
-requestPurchase.OnServerEvent:Connect(function(player, weaponId)
-	if typeof(weaponId) ~= "string" then return end
+local function requestPassPrompt(player, weaponId)
+	if not player or not player:IsA("Player") or typeof(weaponId) ~= "string" then return end
 	local now = os.clock()
 	if now - (lastRequestAt[player] or 0) < 0.75 then return end
 	lastRequestAt[player] = now
@@ -85,7 +91,10 @@ requestPurchase.OnServerEvent:Connect(function(player, weaponId)
 		return
 	end
 	promptClient:FireClient(player, weaponId, passId)
-end)
+end
+
+requestPurchase.OnServerEvent:Connect(requestPassPrompt)
+serverPromptRequest.Event:Connect(requestPassPrompt)
 
 MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, purchasedPassId, wasPurchased)
 	if not wasPurchased or not player or not player.Parent then return end
