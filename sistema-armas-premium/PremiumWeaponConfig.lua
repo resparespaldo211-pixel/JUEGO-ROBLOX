@@ -1,16 +1,14 @@
 -- PremiumWeaponConfig.lua
 -- Perfiles de tres armas premium de compra permanente mediante Game Pass.
--- El ID 0 es un marcador: reemplazarlo por el ID real de cada pase creado
--- para esta experiencia antes de activar compras.
--- Daño de referencia de las armas actuales: rifle de precision 65 torso / 95 cabeza.
--- Estas estadisticas son una propuesta inicial escalonada y requieren balanceo
--- contra la salud real de jugadores y NPC en CIUDAD antes de activarse.
+-- El ID 0 es un marcador; sustituirlo por el ID real de cada pase de esta experiencia.
+-- Daño de referencia del arma normal mas fuerte del paquete actual: rifle de precision,
+-- 65 torso / 95 cabeza. Revisar frente a la salud real antes de activar en vivo.
 
 local PremiumWeapons = {
 	PrismPistol = {
 		id = "PrismPistol",
-		name = "Prisma Víbora",
-		description = "Pistola premium compacta, brillante y de gran impacto.",
+		name = "Prisma Vipera",
+		description = "Pistola de energia compacta con nucleo violeta y acabado turquesa.",
 		premium = true,
 		gamePassId = 0,
 		mode = "Firearm",
@@ -25,14 +23,18 @@ local PremiumWeapons = {
 		headDamage = 100,
 		color = Color3.fromRGB(28, 230, 219),
 		accentColor = Color3.fromRGB(242, 48, 196),
-		glowColor = Color3.fromRGB(115, 58, 255),
-		tracerColor = Color3.fromRGB(60, 255, 224),
+		glowColor = Color3.fromRGB(155, 64, 255),
+		tracerColor = Color3.fromRGB(81, 255, 234),
 		recoilDegrees = 3.5,
+		displayScale = 1.35,
+		displayHoverHeight = 1.55,
+		displayTiltDegrees = -7,
+		styleDescription = "Cuerpo de grafito oscuro, carcasa turquesa metalizada, nervaduras fucsia, camara de energia violeta brillante y fogonazo cian.",
 	},
 	AuroraRifle = {
 		id = "AuroraRifle",
-		name = "Aurora Vértice",
-		description = "Rifle automático premium con daño elevado y acabado cian-magenta.",
+		name = "Aurora Vertice",
+		description = "Rifle automatico premium con reactor luminoso y lineas cian-magenta.",
 		premium = true,
 		gamePassId = 0,
 		mode = "Firearm",
@@ -48,14 +50,18 @@ local PremiumWeapons = {
 		headDamage = 112,
 		color = Color3.fromRGB(22, 38, 72),
 		accentColor = Color3.fromRGB(39, 224, 255),
-		glowColor = Color3.fromRGB(242, 48, 196),
+		glowColor = Color3.fromRGB(188, 60, 255),
 		tracerColor = Color3.fromRGB(60, 220, 255),
 		recoilDegrees = 2.4,
+		displayScale = 1.45,
+		displayHoverHeight = 1.75,
+		displayTiltDegrees = -5,
+		styleDescription = "Carcasa azul noche y negra, railes cian, reactor central magenta-violeta, detalles luminosos y silueta larga de rifle futurista.",
 	},
 	EclipseMarksman = {
 		id = "EclipseMarksman",
 		name = "Eclipse Solar",
-		description = "Rifle de precisión premium de impacto extremo y detalles dorados.",
+		description = "Rifle de precision premium de impacto extremo y reactor dorado-naranja.",
 		premium = true,
 		gamePassId = 0,
 		mode = "Firearm",
@@ -73,6 +79,10 @@ local PremiumWeapons = {
 		glowColor = Color3.fromRGB(255, 91, 42),
 		tracerColor = Color3.fromRGB(255, 186, 55),
 		recoilDegrees = 6,
+		displayScale = 1.50,
+		displayHoverHeight = 1.90,
+		displayTiltDegrees = -4,
+		styleDescription = "Rifle de precision grafito/obsidiana, nucleo violeta con anillos dorados, mira luminosa, cañon largo y fogonazo naranja.",
 	},
 }
 
