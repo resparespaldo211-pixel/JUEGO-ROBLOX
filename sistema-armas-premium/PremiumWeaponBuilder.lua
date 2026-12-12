@@ -69,6 +69,11 @@ local function buildGeometry(parent, handle, weapon, baseCFrame, anchored)
 	local flash = addPart(parent, handle, baseCFrame, "PremiumMuzzleFlash", Vector3.new(0.35, 0.35, 0.24), weapon.geometry == "PrismPistol" and CFrame.new(0, 0.17, -1.02) or weapon.geometry == "AuroraRifle" and CFrame.new(0, 0.22, -2.28) or CFrame.new(0, 0.24, -3.15), weapon.tracerColor, neon, anchored)
 	flash.Transparency = 1
 	flash:SetAttribute("CosmeticOnly", true)
+	local light = Instance.new("PointLight")
+	light.Color = weapon.tracerColor
+	light.Range = 9
+	light.Brightness = 0
+	light.Parent = flash
 end
 
 function Builder.BuildTool(weapon)
